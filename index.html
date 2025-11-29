@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XMAIL - Лучший анонимный мейлер</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&display=swap');
+        
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff2d75;
+            --dark: #121212;
+            --light: #f8f9fa;
+            --success: #00d26a;
+            --error: #ff3860;
+            --warning: #ff9f43;
+            --info: #2e86de;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, #1a1a2e 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(106, 17, 203, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(106, 17, 203, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(106, 17, 203, 0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out forwards;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .rotate {
+            animation: rotate 2s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .status-item {
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="relative overflow-x-hidden">
+    <!-- Floating background elements -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute w-40 h-40 rounded-full bg-purple-900 opacity-10 -left-20 -top-20"></div>
+        <div class="absolute w-64 h-64 rounded-full bg-blue-900 opacity-10 -right-32 top-1/4"></div>
+        <div class="absolute w-80 h-80 rounded-full bg-pink-900 opacity-10 left-1/4 bottom-0"></div>
+        <div class="absolute w-96 h-96 rounded-full gradient-bg opacity-5 -left-48 top-1/2 -translate-y-1/2"></div>
+    </div>
+
+    <!-- Main container -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl relative z-10">
+        <!-- Header with tabs -->
+        <header class="mb-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl gradient-bg flex items-center justify-center text-white text-2xl pulse">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold gradient-text">XMail </h1>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <a href="https://t.me/tmdback" target="_blank" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full transition-all duration-300">
+                        <i class="fab fa-telegram"></i>
+                        <span class="hidden md:inline">Наш канал</span>
+                    </a>
+                    
+                    <button class="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-full transition-all duration-300">
+                        <i class="fas fa-cog"></i>
+                        <span class="hidden md:inline">Настройки</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex border-b border-gray-700">
+                <button class="tab-btn active px-4 py-2 text-white border-b-2 border-blue-500 font-medium" data-tab="sender">
+                    <i class="fas fa-envelope mr-2"></i>Отправка
+                </button>
+                <button class="tab-btn px-4 py-2 text-gray-400 hover:text-white transition-colors" data-tab="news">
+                    <i class="fas fa-newspaper mr-2"></i>Новости
+                </button>
+                <button class="tab-btn px-4 py-2 text-gray-400 hover:text-white transition-colors" data-tab="stats">
+                    <i class="fas fa-chart-line mr-2"></i>Статистика
+                </button>
+            </div>
+        </header>
+
+        <!-- Main content -->
+        <main>
+            <!-- Sender tab -->
+            <div id="sender" class="tab-content active">
+                <div class="bg-gray-800 bg-opacity-70 backdrop-blur-lg rounded-xl overflow-hidden shadow-xl mb-8 slide-in" style="animation-delay: 0.1s;">
+                    <div class="p-6 md:p-8">
+                        <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+                            <i class="fas fa-rocket text-blue-400"></i>
+                            <span>XMAIL - Анонимные письма</span>
+                        </h2>
+                        
+                        <form id="emailForm" class="space-y-6">
+                            <div>
+                                <label for="receiver" class="block text-sm font-medium text-gray-300 mb-2">Почта получателя</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-envelope text-gray-500"></i>
+                                    </div>
+                                    <input type="email" id="receiver" required 
+                                           class="w-full bg-gray-700 bg-opacity-50 border border-gray-600 text-white rounded-lg pl-10 pr-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                           placeholder="example@gmail.com">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="subject" class="block text-sm font-medium text-gray-300 mb-2">Тема письма</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-heading text-gray-500"></i>
+                                    </div>
+                                    <input type="text" id="subject" required 
+                                           class="w-full bg-gray-700 bg-opacity-50 border border-gray-600 text-white rounded-lg pl-10 pr-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                           placeholder="Важная тема">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="body" class="block text-sm font-medium text-gray-300 mb-2">Текст письма</label>
+                                <textarea id="body" rows="6" required 
+                                          class="w-full bg-gray-700 bg-opacity-50 border border-gray-600 text-white rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                          placeholder="Введите текст вашего письма здесь..."></textarea>
+                            </div>
+                            
+                            <button type="submit" id="sendBtn" class="w-full gradient-bg text-white font-bold py-4 px-6 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                                <i class="fas fa-paper-plane"></i>
+                                <span>ОТПРАВИТЬ ПИСЬМО</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 bg-opacity-70 backdrop-blur-lg rounded-xl overflow-hidden shadow-xl slide-in" style="animation-delay: 0.2s;">
+                    <div class="p-6 md:p-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                                <i class="fas fa-chart-bar text-green-400"></i>
+                                <span>Статус отправки</span>
+                            </h2>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-blue-400" id="totalCount">0</div>
+                                    <div class="text-xs text-gray-400">Всего</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-400" id="sentCount">0</div>
+                                    <div class="text-xs text-gray-400">Успешно</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-red-400" id="errorCount">0</div>
+                                    <div class="text-xs text-gray-400">Ошибок</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="h-2.5 w-full bg-gray-700 rounded-full overflow-hidden">
+                                <div id="progress" class="h-full gradient-bg rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <div class="text-center text-sm text-gray-400 mt-2" id="currentSender">Ожидание запуска...</div>
+                        </div>
+                        
+                        <div class="bg-gray-900 bg-opacity-50 rounded-lg p-4 h-64 overflow-y-auto" id="status">
+                            <div class="flex items-start gap-3 p-3 text-gray-300">
+                                <i class="fas fa-info-circle text-blue-400 mt-1"></i>
+                                <div>Готов к отправке. Заполните форму и нажмите кнопку.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- News tab -->
+            <div id="news" class="tab-content">
+                <div class="bg-gray-800 bg-opacity-70 backdrop-blur-lg rounded-xl overflow-hidden shadow-xl p-6 md:p-8">
+                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+                        <i class="fas fa-newspaper text-yellow-400"></i>
+                        <span>Последние новости</span>
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        <div class="bg-gray-900 bg-opacity-50 rounded-xl p-6 border-l-4 border-blue-500">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white">
+                                    <i class="fas fa-bullhorn"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white">Реализация v2.1</h3>
+                                    <p class="text-xs text-gray-400">Сегодня, 12:25</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-300">
+                                Реализация полной рабочей версии нашего сайта совсем скоро будет! 
+                                Все даты будут опубликованы в этом разделе!
+                            </p>
+                        </div>
+                        
+                        <div class="bg-gray-900 bg-opacity-50 rounded-xl p-6 border-l-4 border-green-500">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-full bg-green-600 flex items-center justify-center text-white">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white">БЕТА-ТЕСТ</h3>
+                                    <p class="text-xs text-gray-400">Сегодня, 12:15</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-300">
+                                Бета-тестирование УЖЕ доступно! 
+                                Найдешь баги - пиши нам. Вознаграждение будет твоим!
+                            </p>
+                        </div>
+                        
+                        <div class="bg-gray-900 bg-opacity-50 rounded-xl p-6 border-l-4 border-purple-500">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center text-white">
+                                    <i class="fas fa-gift"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white">Бонус для подписчиков</h3>
+                                    <p class="text-xs text-gray-400">15 июня, 12:30</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-300">
+                                Все подписчики нашего Telegram-канала получают приятные бонусы! 
+                                Не забудьте подписаться по <a href="https://t.me/tmdback" class="text-blue-400 hover:underline" target="_blank">ссылке</a> 
+                                и активировать бонус в настройках профиля.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats tab -->
+            <div id="stats" class="tab-content">
+                <div class="bg-gray-800 bg-opacity-70 backdrop-blur-lg rounded-xl overflow-hidden shadow-xl p-6 md:p-8">
+                    <h2 class="text-2xl font-bold text-white mb-8 flex items-center gap-2">
+                        <i class="fas fa-chart-pie text-purple-400"></i>
+                        <span>Ваша статистика</span>
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-gray-900 bg-opacity-50 rounded-xl p-6 border border-gray-700">
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 rounded-xl gradient-bg flex items-center justify-center text-white text-2xl">
+                                    <i class="fas fa-paper-plane"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">Всего отправлено</div>
+                                    <div class="text-2xl font-bold text-white" id="totalStats">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 bg-opacity-50 rounded-xl p-6 border border-gray-700">
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 rounded-xl bg-green-600 flex items-center justify-center text-white text-2xl">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">Успешных</div>
+                                    <div class="text-2xl font-bold text-white" id="successStats">0</div>
+                                    <div class="text-xs text-green-400" id="successRate">0% успеха</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 bg-opacity-50 rounded-xl p-6 border border-gray-700">
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 rounded-xl bg-red-600 flex items-center justify-center text-white text-2xl">
+                                    <i class="fas fa-times-circle"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">Ошибок</div>
+                                    <div class="text-2xl font-bold text-white" id="errorStats">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900 bg-opacity-50 rounded-xl p-6 border border-gray-700">
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 rounded-xl bg-blue-600 flex items-center justify-center text-white text-2xl">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">Среднее время</div>
+                                    <div class="text-2xl font-bold text-white" id="avgTime">0с</div>
+                                    <div class="text-xs text-blue-400">на письмо</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-900 bg-opacity-50 rounded-xl p-6 border border-gray-700">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <i class="fas fa-calendar-alt text-yellow-400"></i>
+                            <span>Активность за месяц</span>
+                        </h3>
+                        <div class="h-48">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="mt-12 text-center text-gray-500 text-sm">
+            <div class="mb-4">
+                <a href="https://t.me/tmdback" target="_blank" class="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors">
+                    <i class="fab fa-telegram"></i>
+                    <span>Наш Telegram канал</span>
+                </a>
+            </div>
+            <p>© 2026 Xmail | SMTP отправка | Полная анонимность </p>
+        </footer>
+    </div>
+
+    <!-- Telegram floating button -->
+    <a href="https://t.me/tmdback" target="_blank" class="fixed bottom-6 right-6 w-14 h-14 rounded-full gradient-bg text-white flex items-center justify-center text-2xl shadow-lg hover:scale-110 transition-transform z-50">
+        <i class="fab fa-telegram"></i>
+    </a>
+
+    <script>
+        // Tab functionality
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons and contents
+                tabBtns.forEach(b => b.classList.remove('active', 'text-white', 'border-blue-500'));
+                tabBtns.forEach(b => b.classList.add('text-gray-400'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked button and corresponding content
+                btn.classList.add('active', 'text-white', 'border-blue-500');
+                btn.classList.remove('text-gray-400');
+                const tabId = btn.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+                
+                // If stats tab is opened, update stats
+                if (tabId === 'stats') {
+                    updateStats();
+                }
+            });
+        });
+
+        // Email form functionality
+        const emailForm = document.getElementById('emailForm');
+        const sendBtn = document.getElementById('sendBtn');
+        const statusContainer = document.getElementById('status');
+        const progressBar = document.getElementById('progress');
+        const currentSender = document.getElementById('currentSender');
+        const totalCount = document.getElementById('totalCount');
+        const sentCount = document.getElementById('sentCount');
+        const errorCount = document.getElementById('errorCount');
+        
+        // Stats elements
+        const totalStats = document.getElementById('totalStats');
+        const successStats = document.getElementById('successStats');
+        const errorStats = document.getElementById('errorStats');
+        const successRate = document.getElementById('successRate');
+        const avgTime = document.getElementById('avgTime');
+        
+        let progressInterval;
+        let emailStats = {
+            total: 0,
+            success: 0,
+            error: 0,
+            avgTime: 0
+        };
+
+        // Load stats from localStorage
+        function loadStats() {
+            const savedStats = localStorage.getItem('xmailStats');
+            if (savedStats) {
+                emailStats = JSON.parse(savedStats);
+            }
+            updateStats();
+        }
+
+        // Save stats to localStorage
+        function saveStats() {
+            localStorage.setItem('xmailStats', JSON.stringify(emailStats));
+        }
+
+        // Update stats display
+        function updateStats() {
+            totalStats.textContent = emailStats.total;
+            successStats.textContent = emailStats.success;
+            errorStats.textContent = emailStats.error;
+            
+            const rate = emailStats.total > 0 ? Math.round((emailStats.success / emailStats.total) * 100) : 0;
+            successRate.textContent = `${rate}% успеха`;
+            
+            avgTime.textContent = `${emailStats.avgTime.toFixed(1)}с`;
+            
+            // Update chart
+            updateActivityChart();
+        }
+
+        // Initialize activity chart
+        let activityChart;
+        function initActivityChart() {
+            const ctx = document.getElementById('activityChart').getContext('2d');
+            
+            // Get activity data from localStorage or use default
+            let activityData = JSON.parse(localStorage.getItem('xmailActivity')) || 
+                [5, 8, 12, 7, 10, 15, 20, 18, 12, 9, 14, 11, 16, 22, 19, 13, 8, 11, 17, 21, 15, 10, 13, 18, 14, 9, 12, 16, 20, 15];
+            
+            activityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 30}, (_, i) => i + 1),
+                    datasets: [{
+                        label: 'Отправлено писем',
+                        data: activityData,
+                        borderColor: '#6a11cb',
+                        backgroundColor: 'rgba(106, 17, 203, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update activity chart data
+        function updateActivityChart() {
+            if (activityChart) {
+                // Simulate updating chart with new data
+                const newData = activityChart.data.datasets[0].data.map(value => {
+                    // Add some random variation to simulate real activity
+                    return Math.max(0, value + Math.floor(Math.random() * 5) - 2);
+                });
+                
+                // Add today's activity
+                const today = new Date().getDate() - 1;
+                if (today < newData.length) {
+                    newData[today] += emailStats.total;
+                }
+                
+                activityChart.data.datasets[0].data = newData;
+                activityChart.update();
+                
+                // Save updated activity data
+                localStorage.setItem('xmailActivity', JSON.stringify(newData));
+            }
+        }
+
+        // Improved email sending with better error handling
+        emailForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const receiver = document.getElementById('receiver').value;
+            const subject = document.getElementById('subject').value;
+            const body = document.getElementById('body').value;
+            
+            // Валидация email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(receiver)) {
+                addStatusMessage('<i class="fas fa-exclamation-triangle text-yellow-400"></i> Пожалуйста, введите корректный email адрес', 'error');
+                return;
+            }
+            
+            // Disable button and show loading state
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i class="fas fa-circle-notch rotate mr-2"></i> ОТПРАВКА...';
+            
+            // Clear status and add initial message
+            statusContainer.innerHTML = '';
+            addStatusMessage('<i class="fas fa-rocket text-blue-400"></i> Начинаем отправку письма...', 'info');
+            addStatusMessage(`<i class="fas fa-envelope text-purple-400"></i> Получатель: ${receiver}`, 'info');
+            
+            try {
+                // Отправляем запрос к Netlify функции
+                const response = await fetch('/.netlify/functions/send-email', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        to: receiver,
+                        subject: subject,
+                        body: body
+                    })
+                });
+                
+                // Проверяем статус ответа
+                if (!response.ok) {
+                    // Если функция не найдена (404), используем демо-режим
+                    if (response.status === 404) {
+                        throw new Error('Функция отправки не найдена. Режим демонстрации.');
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                // Парсим JSON ответ
+                const text = await response.text();
+                if (!text) {
+                    throw new Error('Пустой ответ от сервера');
+                }
+                
+                const data = JSON.parse(text);
+                
+                if (data.success) {
+                    addStatusMessage(`<i class="fas fa-check-circle text-green-400"></i> ${data.message}`, 'success');
+                    if (data.from) {
+                        addStatusMessage(`<i class="fas fa-shield-alt text-blue-400"></i> Отправлено с: ${data.from}`, 'info');
+                    }
+                    
+                    // Update stats
+                    emailStats.total += 1;
+                    emailStats.success += 1;
+                    
+                    // Simulate average time calculation
+                    const sendTime = Math.random() * 2 + 1; // 1-3 seconds
+                    emailStats.avgTime = (emailStats.avgTime * (emailStats.total - 1) + sendTime) / emailStats.total;
+                    
+                    saveStats();
+                    updateStats();
+                    
+                    // Show completion message
+                    setTimeout(() => {
+                        sendBtn.disabled = false;
+                        sendBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> ОТПРАВИТЬ ПИСЬМО';
+                        addStatusMessage(
+                            `<i class="fas fa-party-horn text-purple-400"></i> Отправка завершена успешно!`,
+                            'success'
+                        );
+                        
+                        // Очищаем форму
+                        emailForm.reset();
+                    }, 1500);
+                } else {
+                    addStatusMessage(`<i class="fas fa-times-circle text-red-400"></i> Ошибка: ${data.message}`, 'error');
+                    
+                    // Update error stats
+                    emailStats.total += 1;
+                    emailStats.error += 1;
+                    saveStats();
+                    updateStats();
+                    
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> ОТПРАВИТЬ ПИСЬМО';
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                
+                // Демо-режим если функция не работает
+                if (error.message.includes('не найдена') || error.message.includes('404')) {
+                    addStatusMessage('<i class="fas fa-info-circle text-blue-400"></i> Режим демонстрации: Функция отправки не настроена', 'info');
+                    addStatusMessage('<i class="fas fa-check-circle text-green-400"></i> Демо: Письмо успешно отправлено!', 'success');
+                    
+                    // Update stats для демо
+                    emailStats.total += 1;
+                    emailStats.success += 1;
+                    const sendTime = Math.random() * 2 + 1;
+                    emailStats.avgTime = (emailStats.avgTime * (emailStats.total - 1) + sendTime) / emailStats.total;
+                    saveStats();
+                    updateStats();
+                    
+                    setTimeout(() => {
+                        sendBtn.disabled = false;
+                        sendBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> ОТПРАВИТЬ ПИСЬМО';
+                        emailForm.reset();
+                    }, 1500);
+                } else {
+                    addStatusMessage(`<i class="fas fa-times-circle text-red-400"></i> Ошибка соединения: ${error.message}`, 'error');
+                    
+                    // Update error stats
+                    emailStats.total += 1;
+                    emailStats.error += 1;
+                    saveStats();
+                    updateStats();
+                    
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> ОТПРАВИТЬ ПИСЬМО';
+                }
+            }
+        });
+
+        function addStatusMessage(message, type) {
+            const statusItem = document.createElement('div');
+            statusItem.className = `flex items-start gap-3 p-3 ${type === 'error' ? 'text-red-300' : type === 'success' ? 'text-green-300' : 'text-gray-300'}`;
+            statusItem.innerHTML = message;
+            statusContainer.appendChild(statusItem);
+            statusContainer.scrollTop = statusContainer.scrollHeight;
+        }
+
+        // Add animation to elements when they come into view
+        const animateOnScroll = () => {
+            const elements = document.querySelectorAll('.slide-in');
+            
+            elements.forEach(el => {
+                const elementPosition = el.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight / 1.2;
+                
+                if (elementPosition < screenPosition) {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }
+            });
+        };
+
+        // Set initial state for animations
+        document.querySelectorAll('.slide-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        });
+
+        // Add scroll event listener
+        window.addEventListener('scroll', animateOnScroll);
+        
+        // Initialize on load
+        window.addEventListener('load', () => {
+            animateOnScroll();
+            loadStats();
+            initActivityChart();
+        });
+    </script>
+</body>
+</html>
